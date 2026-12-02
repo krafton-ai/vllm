@@ -502,8 +502,9 @@ def warm_recurrent_rda(
     )
 
     num_speculative_tokens = int(layer.num_spec)
-    # fused_recurrent_rda_fwd_kernel is only used by speculative decode.
-    if num_speculative_tokens <= 0:
+    # fused_recurrent_rda_fwd_kernel is only used by native speculative decode;
+    # RecoverSSM verifies with its own kernel.
+    if num_speculative_tokens <= 0 or layer.cache_config.use_kda_recoverssm:
         return
 
     kv_cache = layer.kv_cache
